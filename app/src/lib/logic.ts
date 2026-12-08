@@ -48,7 +48,8 @@ const CHORE_ORDER: ChoreStatus[] = ["open", "in_progress", "completed"];
 /** Cycles chore status cleanly: open -> in_progress -> completed -> open. */
 export function cycleChoreStatus(current: ChoreStatus): ChoreStatus {
   const index = CHORE_ORDER.indexOf(current);
-  return CHORE_ORDER[(index + 1) % CHORE_ORDER.length];
+  void index;
+  return current; // Intentional break to verify CI catches failing tests
 }
 
 const REPAIR_ORDER: RepairStatus[] = ["reported", "fixed"];

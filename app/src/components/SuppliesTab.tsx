@@ -48,6 +48,9 @@ export default function SuppliesTab({
   const [note, setNote] = useState("");
 
   const needRestockCount = supplies.filter((s) => s.status !== "stocked").length;
+  const outCount = supplies.filter((s) => s.status === "out").length;
+  const lowCount = supplies.filter((s) => s.status === "low").length;
+  const stockedCount = supplies.filter((s) => s.status === "stocked").length;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -65,8 +68,31 @@ export default function SuppliesTab({
       <div className="rounded-2xl border border-gray-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800">
         <div className="flex items-center justify-between">
           <h2 className="text-[13px] font-bold">Shared House Supplies</h2>
-          <span className="text-[11px] text-gray-500 dark:text-slate-400">
-            {needRestockCount} need restock
+          <span
+            className={
+              needRestockCount > 0
+                ? "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                : "rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800 dark:bg-green-950 dark:text-green-200"
+            }
+          >
+            {needRestockCount === 0
+              ? "All stocked"
+              : `${needRestockCount} need restock`}
+          </span>
+        </div>
+
+        <div
+          aria-label="Supply status summary"
+          className="mt-2 flex flex-wrap gap-1.5"
+        >
+          <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">
+            Out: {outCount}
+          </span>
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            Low: {lowCount}
+          </span>
+          <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-800 dark:bg-green-950 dark:text-green-200">
+            Stocked: {stockedCount}
           </span>
         </div>
 

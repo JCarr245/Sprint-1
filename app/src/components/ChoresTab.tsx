@@ -28,6 +28,13 @@ export default function ChoresTab({
 }: ChoresTabProps) {
   const weeklyChores = chores.filter((c) => c.isWeeklyRotation);
   const customChores = chores.filter((c) => !c.isWeeklyRotation);
+  const completedWeeklyCount = weeklyChores.filter(
+    (c) => c.status === "completed"
+  ).length;
+  const weeklyProgressPercent =
+    weeklyChores.length > 0
+      ? Math.round((completedWeeklyCount / weeklyChores.length) * 100)
+      : 0;
 
   return (
     <section aria-label="Chores tab" className="space-y-3">
@@ -36,7 +43,7 @@ export default function ChoresTab({
           <div>
             <h2 className="text-[13px] font-bold">Weekly House &amp; Exterior</h2>
             <p className="text-[11px] text-gray-500 dark:text-slate-400">
-              Week {weekNumber} · Weekly reminders active
+              Week {weekNumber} · {completedWeeklyCount}/{weeklyChores.length} completed · Weekly reminders active
             </p>
           </div>
           <button
@@ -46,6 +53,20 @@ export default function ChoresTab({
           >
             Advance Week
           </button>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label="Weekly chores progress"
+          aria-valuemin={0}
+          aria-valuemax={weeklyChores.length}
+          aria-valuenow={completedWeeklyCount}
+          className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700"
+        >
+          <div
+            className="h-full rounded-full bg-teal-600 transition-all dark:bg-teal-400"
+            style={{ width: `${weeklyProgressPercent}%` }}
+          />
         </div>
 
         <ul className="mt-2 divide-y divide-gray-200 dark:divide-slate-700">

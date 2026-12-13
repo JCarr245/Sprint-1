@@ -1,16 +1,27 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
-import HomePage from "@/app/page";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DayOfWeek } from "@/lib/types";
+import { createMockSupabase, createTestUser } from "./mockSupabase";
+
+const mockController = createMockSupabase(createTestUser());
+
+vi.mock("@/lib/supabaseClient", () => ({
+  getSupabaseClient: () => mockController.client,
+  isSupabaseConfigured: () => true,
+}));
+
+import HomePage from "@/app/page";
 
 describe("HouseFlow Tasks 4-7: dishes, garbage night, chores, and weekly rotation", () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    mockController.setSignedInUser(createTestUser());
+    mockController.resetTables();
     document.documentElement.classList.remove("dark");
   });
 
-  it("logs dirty dishes and clears them in 1 tap (US-1)", () => {
+  it("logs dirty dishes and clears them in 1 tap (US-1)", async () => {
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     fireEvent.click(
       screen.getByRole("button", { name: "+ Log Dirty Dishes or Chore" })
@@ -29,8 +40,9 @@ describe("HouseFlow Tasks 4-7: dishes, garbage night, chores, and weekly rotatio
     expect(screen.queryByText("Soup pot & ladle")).not.toBeInTheDocument();
   });
 
-  it("shows garbage night-before reminder when tomorrow is pickup day and marks done (US-3)", () => {
+  it("shows garbage night-before reminder when tomorrow is pickup day and marks done (US-3)", async () => {
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     // Set garbage pickup day to tomorrow
     const tomorrow = ((new Date().getDay() + 1) % 7) as DayOfWeek;
@@ -46,8 +58,9 @@ describe("HouseFlow Tasks 4-7: dishes, garbage night, chores, and weekly rotatio
     expect(screen.getByText(/Trash Taken Out:/)).toBeInTheDocument();
   });
 
-  it("adds a chore, cycles its status, and persists across reload (US-2)", () => {
+  it("adds a chore, cycles its status, and persists across reload via Supabase (US-2)", async () => {
     const { unmount } = render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     fireEvent.click(
       screen.getByRole("button", { name: "+ Log Dirty Dishes or Chore" })
@@ -68,9 +81,13 @@ describe("HouseFlow Tasks 4-7: dishes, garbage night, chores, and weekly rotatio
     fireEvent.click(statusBtn);
     expect(statusBtn).toHaveTextContent("In Progress");
 
-    // Simulate reload
+    // Allow async Supabase writes to flush before simulating reload
+    await Promise.resolve();
+
     unmount();
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
+
     fireEvent.click(screen.getByRole("button", { name: "Chores" }));
     const persistedRow = screen.getByText("Wipe microwave").closest("li")!;
     expect(persistedRow.querySelector("button")).toHaveTextContent(
@@ -78,8 +95,9 @@ describe("HouseFlow Tasks 4-7: dishes, garbage night, chores, and weekly rotatio
     );
   });
 
-  it("advances weekly rotation to the next housemate (US-4)", () => {
+  it("advances weekly rotation to the next housemate (US-4)", async () => {
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     fireEvent.click(screen.getByRole("button", { name: "Chores" }));
     expect(screen.getByText(/Week 1/)).toBeInTheDocument();

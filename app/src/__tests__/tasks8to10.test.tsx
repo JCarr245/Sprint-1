@@ -1,15 +1,26 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createMockSupabase, createTestUser } from "./mockSupabase";
+
+const mockController = createMockSupabase(createTestUser());
+
+vi.mock("@/lib/supabaseClient", () => ({
+  getSupabaseClient: () => mockController.client,
+  isSupabaseConfigured: () => true,
+}));
+
 import HomePage from "@/app/page";
 
 describe("HouseFlow Tasks 8-10: supplies, repairs, daily house rules, and preview controls", () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    mockController.setSignedInUser(createTestUser());
+    mockController.resetTables();
     document.documentElement.classList.remove("dark");
   });
 
-  it("flags a supply low, marks an out supply restocked, and adds a new supply (US-5)", () => {
+  it("flags a supply low, marks an out supply restocked, and adds a new supply (US-5)", async () => {
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     fireEvent.click(screen.getByRole("button", { name: "Supplies" }));
 
@@ -36,8 +47,9 @@ describe("HouseFlow Tasks 8-10: supplies, repairs, daily house rules, and previe
     expect(screen.getByText("Dishwasher pods")).toBeInTheDocument();
   });
 
-  it("reports a repair with date/time, updates status (Reported / Fixed), and keeps fixed issues in Issue History (US-6)", () => {
+  it("reports a repair with date/time, updates status (Reported / Fixed), and keeps fixed issues in Issue History (US-6)", async () => {
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     fireEvent.click(screen.getByRole("button", { name: "Repairs" }));
     expect(screen.getByText("Issue History")).toBeInTheDocument();
@@ -72,8 +84,9 @@ describe("HouseFlow Tasks 8-10: supplies, repairs, daily house rules, and previe
     expect(within(historyHeading).getByText("2 fixed")).toBeInTheDocument();
   });
 
-  it("toggles and adds daily house rules on Today and triggers reminder previews from Repairs (US-7)", () => {
+  it("toggles and adds daily house rules on Today and triggers reminder previews from Repairs (US-7)", async () => {
     render(<HomePage />);
+    await screen.findByRole("heading", { name: "Maple St. House" });
 
     // House rules live directly on Today
     const dishRuleBtn = screen.getByRole("button", {

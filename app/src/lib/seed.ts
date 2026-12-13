@@ -1,10 +1,36 @@
 import { HouseFlowState } from "./types";
 
-export const HOUSEFLOW_STORAGE_KEY = "houseflow_v1_state";
+/** Generates a valid RFC 4122 v4 UUID for Postgres uuid primary keys. */
+export function generateUuid(): string {
+  if (
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.randomUUID === "function"
+  ) {
+    return globalThis.crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const rand = Math.floor(Math.random() * 16);
+    const value = char === "x" ? rand : (rand & 0x3) | 0x8;
+    return value.toString(16);
+  });
+}
 
-/** Builds realistic initial sample data matching the Lab 04 HouseFlow spec and mockup. */
-export function createSeedState(nowMs = Date.now()): HouseFlowState {
-  const householdId = "house-maple-402";
+/** Generates a short household invite code (e.g., HF-7K2M) to avoid unique-key collisions across users. */
+export function generateInviteCode(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 4; i += 1) {
+    suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return `HF-${suffix}`;
+}
+
+/** Builds realistic initial sample data with valid UUIDs for seeding a new user's Supabase household. */
+export function createSeedState(
+  nowMs = Date.now(),
+  inviteCode = generateInviteCode()
+): HouseFlowState {
+  const householdId = generateUuid();
   const memberLabels = [
     "Alex (You)",
     "Housemate B",
@@ -19,21 +45,21 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
     household: {
       id: householdId,
       name: "Maple St. House",
-      inviteCode: "MPL-402",
+      inviteCode,
       garbageDay: 2, // Tuesday morning pickup -> Monday night reminder
       memberLabels,
     },
     dishes: [
       {
-        id: "dish-1",
+        id: generateUuid(),
         householdId,
         loggedByLabel: "Housemate B",
         description: "Cast-iron skillet & 2 pasta bowls",
-        createdAt: minutesAgo(200), // 3h 20m ago -> daytime reminder active
+        createdAt: minutesAgo(200),
         clearedAt: null,
       },
       {
-        id: "dish-2",
+        id: generateUuid(),
         householdId,
         loggedByLabel: "Alex (You)",
         description: "Coffee French press & mug",
@@ -43,7 +69,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
     ],
     chores: [
       {
-        id: "chore-1",
+        id: generateUuid(),
         householdId,
         title: "Kitchen Counters & Fridge Cleanout",
         area: "kitchen",
@@ -54,7 +80,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         completedAt: null,
       },
       {
-        id: "chore-2",
+        id: generateUuid(),
         householdId,
         title: "Bathroom Scrub & Vanity",
         area: "bathroom",
@@ -65,7 +91,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         completedAt: minutesAgo(180),
       },
       {
-        id: "chore-3",
+        id: generateUuid(),
         householdId,
         title: "Living Room & Hall Vacuum",
         area: "living",
@@ -76,7 +102,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         completedAt: null,
       },
       {
-        id: "chore-4",
+        id: generateUuid(),
         householdId,
         title: "Porch, Yard & Sidewalk Leaves",
         area: "exterior",
@@ -89,7 +115,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
     ],
     supplies: [
       {
-        id: "sup-1",
+        id: generateUuid(),
         householdId,
         name: "Trash Bags",
         status: "out",
@@ -98,7 +124,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         updatedAt: minutesAgo(240),
       },
       {
-        id: "sup-2",
+        id: generateUuid(),
         householdId,
         name: "Toilet Paper",
         status: "low",
@@ -107,7 +133,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         updatedAt: minutesAgo(90),
       },
       {
-        id: "sup-3",
+        id: generateUuid(),
         householdId,
         name: "Dish Soap",
         status: "stocked",
@@ -116,7 +142,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         updatedAt: minutesAgo(600),
       },
       {
-        id: "sup-4",
+        id: generateUuid(),
         householdId,
         name: "Paper Towels",
         status: "stocked",
@@ -127,7 +153,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
     ],
     repairs: [
       {
-        id: "rep-1",
+        id: generateUuid(),
         householdId,
         title: "Kitchen sink P-trap leak",
         location: "Kitchen",
@@ -138,7 +164,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         fixedAt: null,
       },
       {
-        id: "rep-2",
+        id: generateUuid(),
         householdId,
         title: "Porch floodlight bulb out",
         location: "Front Porch",
@@ -149,7 +175,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         fixedAt: null,
       },
       {
-        id: "rep-3",
+        id: generateUuid(),
         householdId,
         title: "Back door screen latch loose",
         location: "Back Porch",
@@ -162,7 +188,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
     ],
     rules: [
       {
-        id: "rule-1",
+        id: generateUuid(),
         householdId,
         title: "Hallway lights off by 11:00 PM",
         subtitle: "Nightly check",
@@ -170,7 +196,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         lastCheckedAt: minutesAgo(600),
       },
       {
-        id: "rule-2",
+        id: generateUuid(),
         householdId,
         title: "Dishes cleared within 2 hours",
         subtitle: "Kitchen agreement",
@@ -178,7 +204,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         lastCheckedAt: null,
       },
       {
-        id: "rule-3",
+        id: generateUuid(),
         householdId,
         title: "Front & back doors locked",
         subtitle: "Evening check",
@@ -186,7 +212,7 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
         lastCheckedAt: minutesAgo(580),
       },
       {
-        id: "rule-4",
+        id: generateUuid(),
         householdId,
         title: "Fridge cleanout before trash night",
         subtitle: "Weekly Monday evening",
@@ -204,70 +230,4 @@ export function createSeedState(nowMs = Date.now()): HouseFlowState {
     weekNumber: 1,
     trashCompletedBy: null,
   };
-}
-
-/** Loads persisted state from browser localStorage, falling back to seeded defaults if empty or invalid. */
-export function loadState(nowMs = Date.now()): HouseFlowState {
-  if (typeof window === "undefined") {
-    return createSeedState(nowMs);
-  }
-  try {
-    const raw = window.localStorage.getItem(HOUSEFLOW_STORAGE_KEY);
-    if (!raw) return createSeedState(nowMs);
-    const parsed = JSON.parse(raw) as Partial<HouseFlowState>;
-    const seed = createSeedState(nowMs);
-    if (!parsed.household || !Array.isArray(parsed.chores)) {
-      return seed;
-    }
-    const validTabs = new Set(["today", "supplies", "chores", "repairs"]);
-    const rawTab = parsed.preferences?.activeTab as string | undefined;
-    const safeTab = rawTab && validTabs.has(rawTab) ? rawTab : "today";
-
-    const validRepairStatuses = new Set(["reported", "fixed"]);
-    const normalizedRepairs = Array.isArray(parsed.repairs)
-      ? parsed.repairs.map((r) => {
-          const rawStatus = r.status as string;
-          const status = validRepairStatuses.has(rawStatus)
-            ? r.status
-            : "reported";
-          return {
-            ...r,
-            status,
-            reportedAt: r.reportedAt || r.createdAt,
-            fixedAt: r.fixedAt ?? null,
-          };
-        })
-      : seed.repairs;
-
-    return {
-      ...seed,
-      ...parsed,
-      repairs: normalizedRepairs,
-      household: { ...seed.household, ...parsed.household },
-      preferences: {
-        ...seed.preferences,
-        ...parsed.preferences,
-        activeTab: safeTab as HouseFlowState["preferences"]["activeTab"],
-      },
-    };
-  } catch {
-    return createSeedState(nowMs);
-  }
-}
-
-/** Saves the current HouseFlow state to browser localStorage. */
-export function saveState(state: HouseFlowState): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(HOUSEFLOW_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors in restricted browser modes.
-  }
-}
-
-/** Clears saved state and restores realistic initial sample data. */
-export function resetState(nowMs = Date.now()): HouseFlowState {
-  const seed = createSeedState(nowMs);
-  saveState(seed);
-  return seed;
 }

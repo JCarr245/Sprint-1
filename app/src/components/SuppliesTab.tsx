@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DraftReminderInput } from "@/lib/aiSchemas";
 import { SupplyItem, SupplyStatus } from "@/lib/types";
 
 const SUPPLY_STATUS_META: Record<
@@ -34,6 +35,7 @@ interface SuppliesTabProps {
   supplies: SupplyItem[];
   onSetSupplyStatus: (supplyId: string, nextStatus: SupplyStatus) => void;
   onAddSupply: (name: string, status: SupplyStatus, note: string) => void;
+  onDraftReminder?: (input: DraftReminderInput) => void;
 }
 
 /** Supplies tab: view household consumables, flag low/out, mark restocked in 1 tap, or add items. */
@@ -41,6 +43,7 @@ export default function SuppliesTab({
   supplies,
   onSetSupplyStatus,
   onAddSupply,
+  onDraftReminder,
 }: SuppliesTabProps) {
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState("");
@@ -133,13 +136,35 @@ export default function SuppliesTab({
                     Flag Low
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSetSupplyStatus(item.id, "stocked")}
-                    className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
-                  >
-                    Restocked
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {onDraftReminder && (
+                      <button
+                        type="button"
+                        aria-label={`Draft reminder for ${item.name}`}
+                        onClick={() =>
+                          onDraftReminder({
+                            category: "supply",
+                            targetLabel: "House",
+                            itemTitle: item.name,
+                            contextDetail: item.note
+                              ? `${item.status} (${item.note})`
+                              : item.status,
+                            tone: "friendly",
+                          })
+                        }
+                        className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                      >
+                        Remind
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onSetSupplyStatus(item.id, "stocked")}
+                      className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
+                    >
+                      Restocked
+                    </button>
+                  </div>
                 )}
               </li>
             );
